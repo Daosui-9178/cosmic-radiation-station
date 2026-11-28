@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import MusicPlayer from '../components/MusicPlayer.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title: string;
@@ -29,16 +30,21 @@ const isActive = (href: string) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter />
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/png" href="/website_icon.png" />
     <title>{title} | {siteTitle}</title>
   </head>
   <body>
     <!-- 背景网点：下半屏渐变消失的圆点，会跟随鼠标 / 呼吸起伏 -->
-    <canvas class="dot-field" id="dot-field" aria-hidden="true"></canvas>
+    <canvas
+      class="dot-field"
+      id="dot-field"
+      aria-hidden="true"
+      data-astro-transition-persist="dot-field"></canvas>
 
     <!-- 左右两侧的竖直循环条带（纯装饰）：四张同图首尾相接，滚动 1/4 即无缝循环 -->
-    <div class="v-ticker v-ticker--left" aria-hidden="true">
+    <div class="v-ticker v-ticker--left" aria-hidden="true" data-astro-transition-persist="ticker-left">
       <div class="v-ticker-track">
         <img src="/cosmic-radio-station-v.png" alt="" />
         <img src="/cosmic-radio-station-v.png" alt="" />
@@ -47,7 +53,7 @@ const isActive = (href: string) =>
       </div>
     </div>
 
-    <div class="v-ticker v-ticker--right" aria-hidden="true">
+    <div class="v-ticker v-ticker--right" aria-hidden="true" data-astro-transition-persist="ticker-right">
       <div class="v-ticker-track">
         <img src="/cosmic-radio-station-v.png" alt="" />
         <img src="/cosmic-radio-station-v.png" alt="" />
@@ -67,7 +73,7 @@ const isActive = (href: string) =>
     </div>
 
     <!-- 左下角悬浮导航：放在 shell 之外，这样它的层级不受内容层影响，能盖住两侧条带 -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" data-astro-transition-persist="sidebar">
       <nav class="side-nav">
         {navItems.map((item) => (
           <a href={item.href} class:list={{ active: isActive(item.href) }}>
@@ -145,6 +151,22 @@ const isActive = (href: string) =>
           observer.observe(sidebar);
           syncNavHeight();
         }
+
+        // 客户端路由换页时导航栏元素会被保留，需要手动同步状态
+        const syncNavState = () => {
+          // ① 当前栏目高亮
+          const path = window.location.pathname;
+          sidebar.querySelectorAll('.side-nav a').forEach((link) => {
+            const href = link.getAttribute('href') || '/';
+            const active = href === '/' ? path === '/' : path.startsWith(href);
+            link.classList.toggle('active', active);
+          });
+
+          // ② body 会被整块替换，重新同步「导航展开中」的类（手机端播放器显示依赖它）
+          document.body.classList.toggle('nav-open', sidebar.classList.contains('open'));
+        };
+        document.addEventListener('astro:page-load', syncNavState);
+        syncNavState();
       }
     </script>
   </body>

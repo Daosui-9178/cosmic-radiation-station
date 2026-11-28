@@ -5,7 +5,7 @@ const PLAYLIST_URL = '/music/playlist.json';
 const DEFAULT_COVER = '/music/default-cover.svg';
 ---
 
-<div class="player" id="player">
+<div class="player" id="player" data-astro-transition-persist="music-player">
   <div class="player-cover">
     <img id="player-cover" src={DEFAULT_COVER} alt="当前歌曲封面" />
   </div>
