@@ -10,8 +10,10 @@
   --muted: #6b7280;      /* 次要文字色 */
   --accent: #0f766e;     /* 强调色（链接、引用等） */
   --border: #e5e7eb;     /* 边框色 */
+  --title-bg: #2f6b8a;   /* 标题方框 / 导航栏共用的蓝色 */
 
   --sidebar-w: 260px;    /* 左侧导航栏宽度，调宽调窄改这里 */
+  --panel-w: 240px;      /* 导航栏长条 / 音乐播放器共用的宽度 */
 }
 
 * {
@@ -43,8 +45,18 @@ a:hover {
   text-decoration: underline;
 }
 
+/* ---------- 背景网点画布 ---------- */
+.dot-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;            /* 在背景图之上、正文之下 */
+  pointer-events: none;  /* 不挡住鼠标点击和悬停 */
+}
+
 /* ---------- 整体框架：左栏 + 右栏 ---------- */
 .shell {
+  position: relative;
+  z-index: 2;            /* 高于两侧条带，这样内部的导航不会被条带盖住 */
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   column-gap: 2rem;
@@ -57,12 +69,12 @@ a:hover {
   position: fixed;
   left: 3.5rem;                    /* 右移，给左侧溢出的圆形图标留出空间 */
   bottom: 1.5rem;
-  z-index: 20;
+  z-index: 30;                     /* 高于音乐播放器（20），头像不会被盖住 */
   display: flex;
   flex-direction: column;
-  width: 240px;                    /* 长条宽度 */
+  width: var(--panel-w);           /* 与音乐播放器同宽 */
   padding: 0.35rem;
-  background: var(--card);
+  background: var(--title-bg);     /* 与标题方框同色 */
   border-radius: 14px;
   box-shadow: 6px 8px 16px -6px rgba(0, 0, 0, 0.16);
   overflow: visible;               /* 允许图标超出长条边界 */
@@ -106,21 +118,21 @@ a:hover {
   display: block;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.78);   /* 蓝底上用浅色字 */
   font-size: 0.95rem;
   white-space: nowrap;
 }
 
 .side-nav a:hover {
-  background: var(--bg);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   text-decoration: none;
 }
 
 /* 当前所在栏目高亮 */
 .side-nav a.active {
-  background: #e6f2ec;
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -137,13 +149,13 @@ a:hover {
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: var(--text);
+  color: #ffffff;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .nav-toggle:hover {
-  background: var(--bg);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* 左侧圆形图标：90px，底部与长条底边齐平，圆心上缘高出长条 */
@@ -166,7 +178,7 @@ a:hover {
 .nav-title {
   font-weight: 700;
   font-size: 0.9rem;
-  color: var(--text);
+  color: #ffffff;
   white-space: nowrap;                /* 不换行 */
   overflow: hidden;
   text-overflow: ellipsis;            /* 太长时以省略号收尾 */
@@ -222,13 +234,35 @@ code {
 }
 
 .post-card a {
-  display: block;
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;    /* 让缩略图随卡片高度伸展，上下留白自动相等 */
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 1.25rem 1.5rem;
+  padding: 0.9rem;
   color: inherit;
   transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+/* 卡片左侧缩略图 */
+.post-card-thumb {
+  flex: 0 0 auto;
+  align-self: stretch;     /* 高度跟随卡片内容区 */
+  width: 150px;            /* 放大到 150px */
+  height: auto;
+  min-height: 100px;       /* 内容很短时也保持足够高度 */
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* 卡片右侧文字区 */
+.post-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* 文字垂直居中，和图片对齐 */
 }
 
 .post-card a:hover {
@@ -240,6 +274,7 @@ code {
 .post-card h2,
 .post-card h3 {
   margin: 0 0 0.25rem;
+  font-size: 1.05rem;
 }
 
 .post-card time {
@@ -326,84 +361,6 @@ article td {
   .site-footer {
     padding: 0 0.25rem 1rem;
   }
-}
-
-/* ============================================
-   日记密码门
-   ============================================ */
-body.locked .content {
-  visibility: hidden;   /* 未解锁时正文不可见 */
-}
-
-.gate {
-  position: fixed;
-  inset: 0;
-  z-index: 15;          /* 低于导航（20），方便随时切走 */
-  display: none;
-  place-items: center;
-  padding: 1.5rem;
-  background: rgba(250, 249, 247, 0.82);
-  backdrop-filter: blur(6px);
-}
-
-body.locked .gate {
-  display: grid;
-}
-
-.gate-box {
-  width: 100%;
-  max-width: 320px;
-  padding: 1.75rem 1.5rem;
-  background: var(--card);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
-  text-align: center;
-}
-
-.gate-box h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
-}
-
-.gate-box p {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.gate-box input {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.gate-box input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.gate-box button {
-  width: 100%;
-  padding: 0.65rem;
-  border: none;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.gate-box button:hover {
-  filter: brightness(1.08);
-}
-
-.gate-box .gate-error {
-  margin: 0.75rem 0 0;
-  color: #b91c1c;
-  font-size: 0.85rem;
 }
 
 /* ============================================
@@ -529,7 +486,7 @@ article .tags {
   overflow: hidden;
   background: var(--card);
   pointer-events: none;      /* 不挡住页面点击 */
-  z-index: 5;
+  z-index: 1;                /* 在背景网点之上、内容与导航之下 */
 }
 
 .v-ticker--left {
@@ -627,4 +584,259 @@ article .tags {
   .article-body {
     padding: 2rem 1.25rem;
   }
+}
+
+/* 手机上缩小卡片缩略图 */
+@media (max-width: 720px) {
+  .post-card-thumb {
+    width: 104px;
+    min-height: 72px;
+  }
+}
+
+/* ============================================
+   各级标题的蓝色方框底（只包住文字、直角）
+   ============================================ */
+main h1,
+main h2 {
+  width: fit-content;      /* 关键：宽度收缩到文字宽度，背景才只包住标题 */
+  background: var(--title-bg);     /* 蓝色底 */
+  color: #ffffff;
+  padding: 0.12em 0.5em;
+  border-radius: 0;        /* 不要圆角 */
+}
+
+/* 列表卡片里的标题不受影响 */
+.post-card h2,
+.post-card h3 {
+  width: auto;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+/* 右侧标签面板的小标题也不加框 */
+.tag-panel h2 {
+  width: auto;
+  background: none;
+  padding: 0;
+}
+
+/* ============================================
+   悬浮音乐播放器（导航栏上方）
+   ============================================ */
+.player {
+  position: fixed;
+  left: 3.5rem;
+  bottom: calc(1.5rem + var(--nav-h, 3.2rem) + 0.9rem);  /* 始终贴在导航栏上方 */
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: var(--panel-w);            /* 与导航栏同宽 */
+  padding: 4.4rem 0.75rem 0.75rem;  /* 顶部留白给溢出的封面 */
+  background: var(--title-bg);      /* 与导航栏同色 */
+  border-radius: 14px;
+  box-shadow: 6px 8px 16px -6px rgba(0, 0, 0, 0.16);
+  overflow: visible;
+}
+
+/* 封面：正方形，向上超出播放器，水平居中 */
+.player-cover {
+  position: absolute;
+  top: -64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 128px;
+  height: 128px;
+  background: var(--card);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.player-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  max-width: 100%;
+}
+
+.player-title {
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-artist {
+  max-width: 100%;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 底部：上一首 / 播放暂停 / 下一首 */
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.player-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.player-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.player-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.player-controls .player-toggle {
+  width: 54px;
+  height: 38px;
+  font-size: 1.1rem;
+}
+
+/* 按钮里的图标 */
+.player-controls button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.player-controls .player-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* 暂停图标默认隐藏，播放时切换显示 */
+.player-toggle .icon-pause {
+  display: none;
+}
+
+.player-toggle.is-playing .icon-play {
+  display: none;
+}
+
+.player-toggle.is-playing .icon-pause {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .player {
+    left: 3rem;
+    display: none;          /* 手机端默认隐藏；宽度沿用 --panel-w，与导航栏一致 */
+  }
+
+  body.nav-open .player {
+    display: flex;          /* 导航栏展开时才出现 */
+  }
+
+  .player-cover {
+    top: -56px;
+    width: 112px;
+    height: 112px;
+  }
+}
+
+/* ---------- 播放列表（有 2 首以上时才显示） ---------- */
+.player-list {
+  display: none;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  max-height: 168px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.player.list-open .player-list {
+  display: flex;
+}
+
+.player-track {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.player-track:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.player-track.active {
+  background: rgba(255, 255, 255, 0.26);
+  font-weight: 600;
+}
+
+.player-track-title {
+  max-width: 100%;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-track-artist {
+  max-width: 100%;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.66rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 细滚动条 */
+.player-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.player-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+}
+
+/* 按钮默认 display:flex 会盖掉 [hidden]，这里显式关掉 */
+.player-controls button[hidden] {
+  display: none;
 }

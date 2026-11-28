@@ -1,0 +1,34 @@
+---
+// 列表里的卡片：左边缩略图，右边标题 / 日期 / 简介（可选标签）
+interface Props {
+  href: string;
+  title: string;
+  date: Date;
+  description?: string;
+  cover: string;
+  tags?: string[];
+  heading?: 'h2' | 'h3';
+}
+
+const { href, title, date, description, cover, tags = [], heading = 'h2' } = Astro.props;
+---
+
+<li class="post-card">
+  <a href={href}>
+    <img class="post-card-thumb" src={cover} alt="" loading="lazy" />
+    <div class="post-card-body">
+      {heading === 'h3' ? <h3>{title}</h3> : <h2>{title}</h2>}
+      <time>{date.toLocaleDateString('zh-CN')}</time>
+      {description && <p>{description}</p>}
+      {
+        tags.length > 0 && (
+          <div class="tag-pills">
+            {tags.map((tag) => (
+              <span class="tag-pill">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </a>
+</li>

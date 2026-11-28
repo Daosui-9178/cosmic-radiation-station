@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { resolveCover } from '../../lib/cover';
 import { getCollection } from 'astro:content';
 
 // 按日期从新到旧排列
@@ -8,20 +10,20 @@ const posts = (await getCollection('posts')).sort(
 );
 ---
 
-<Layout title="日记" description="所有日记列表" protected>
+<Layout title="琐记" description="所有琐记列表">
   <main>
-    <h1>所有日记</h1>
+    <h1>所有琐记</h1>
     <p>共 {posts.length} 篇</p>
 
     <ul class="post-list">
       {posts.map((post) => (
-        <li class="post-card">
-          <a href={`/blog/${post.id}/`}>
-            <h2>{post.data.title}</h2>
-            <time>{post.data.date.toLocaleDateString('zh-CN')}</time>
-            {post.data.description && <p>{post.data.description}</p>}
-          </a>
-        </li>
+        <PostCard
+          href={`/blog/${post.id}/`}
+          title={post.data.title}
+          date={post.data.date}
+          description={post.data.description}
+          cover={resolveCover(post)}
+        />
       ))}
     </ul>
   </main>

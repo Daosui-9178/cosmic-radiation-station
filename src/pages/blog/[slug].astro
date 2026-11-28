@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
-// 为 src/content/posts/ 里的每一篇日记生成一个页面。
+// 为 src/content/posts/ 里的每一篇琐记生成一个页面。
 // 网址 = /blog/文件名/ （例如 /blog/hello-world/）
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -16,7 +16,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<Layout title={post.data.title} description={post.data.description} protected>
+<Layout title={post.data.title} description={post.data.description}>
   <main class="article-page">
     <article class="article-body">
       <h1>{post.data.title}</h1>
@@ -25,7 +25,7 @@ const { Content } = await render(post);
         <p class="tags">{post.data.tags.map((t) => `#${t}`).join(' ')}</p>
       )}
       <Content />
-      <p><a href="/blog/">← 返回日记列表</a></p>
+      <p><a href="/blog/">← 返回琐记列表</a></p>
     </article>
   </main>
 </Layout>

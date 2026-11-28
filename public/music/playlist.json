@@ -1,0 +1,16 @@
+{
+  "tracks": [
+    {
+      "title": "明日世界が終わるらしい 2024",
+      "artist": "kinoue64",
+      "src": "/music/song-01.mp3",
+      "cover": "/music/covers/song-01.jpg"
+    },
+    {
+      "title": "神様",
+      "artist": "ゲシュタルト乙女",
+      "src": "/music/song-02.mp3",
+      "cover": "/music/covers/song-02.jpg"
+    }
+  ]
+}

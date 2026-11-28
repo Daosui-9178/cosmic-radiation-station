@@ -1,0 +1,191 @@
+---
+// 悬浮音乐播放器：显示在左下角导航栏上方，与导航栏同风格。
+// 曲目列表维护在 public/music/playlist.json（见 docs/music.md）。
+const PLAYLIST_URL = '/music/playlist.json';
+const DEFAULT_COVER = '/music/default-cover.svg';
+---
+
+<div class="player" id="player">
+  <div class="player-cover">
+    <img id="player-cover" src={DEFAULT_COVER} alt="当前歌曲封面" />
+  </div>
+
+  <div class="player-info">
+    <span class="player-title" id="player-title">加载中…</span>
+    <span class="player-artist" id="player-artist"></span>
+  </div>
+
+  <div class="player-list" id="player-list" aria-label="播放列表"></div>
+
+  <div class="player-controls">
+    <button type="button" id="player-prev" aria-label="上一首">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <rect x="4.5" y="5" width="2.6" height="14" rx="0.6" />
+        <path d="M19.5 5.5v13L8.6 12z" />
+      </svg>
+    </button>
+    <button type="button" id="player-toggle" class="player-toggle" aria-label="播放">
+      <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M8 5.2v13.6L19 12z" />
+      </svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <rect x="7" y="5" width="3.6" height="14" rx="0.8" />
+        <rect x="13.4" y="5" width="3.6" height="14" rx="0.8" />
+      </svg>
+    </button>
+    <button type="button" id="player-next" aria-label="下一首">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <rect x="16.9" y="5" width="2.6" height="14" rx="0.6" />
+        <path d="M4.5 5.5v13L15.4 12z" />
+      </svg>
+    </button>
+    <button type="button" id="player-list-toggle" aria-label="展开播放列表" aria-expanded="false" hidden>≡</button>
+  </div>
+
+  <audio id="player-audio"></audio>
+</div>
+
+<script define:vars={{ PLAYLIST_URL, DEFAULT_COVER }}>
+  const audio = document.getElementById('player-audio');
+  const titleEl = document.getElementById('player-title');
+  const artistEl = document.getElementById('player-artist');
+  const coverEl = document.getElementById('player-cover');
+  const prevBtn = document.getElementById('player-prev');
+  const toggleBtn = document.getElementById('player-toggle');
+  const nextBtn = document.getElementById('player-next');
+  const playerEl = document.getElementById('player');
+  const listEl = document.getElementById('player-list');
+  const listToggle = document.getElementById('player-list-toggle');
+
+  let tracks = [];
+  let index = -1;
+  let playing = false;
+
+  const setPlaying = (on) => {
+    playing = on;
+    // 播放/暂停图标由 CSS 根据 .is-playing 切换
+    toggleBtn.classList.toggle('is-playing', on);
+    toggleBtn.setAttribute('aria-label', on ? '暂停' : '播放');
+  };
+
+  // 生成播放列表（多首歌时才会显示）
+  const renderList = () => {
+    listEl.textContent = '';
+    tracks.forEach((t, i) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'player-track';
+      item.dataset.index = String(i);
+
+      const name = document.createElement('span');
+      name.className = 'player-track-title';
+      name.textContent = t.title || '未命名';
+
+      const artist = document.createElement('span');
+      artist.className = 'player-track-artist';
+      artist.textContent = t.artist || '';
+
+      item.append(name, artist);
+      listEl.appendChild(item);
+    });
+  };
+
+  // 高亮当前曲目
+  const syncActive = () => {
+    listEl.querySelectorAll('.player-track').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.index) === index);
+    });
+  };
+
+  const loadTrack = (i) => {
+    if (!tracks.length) return;
+    index = (i + tracks.length) % tracks.length;
+    const t = tracks[index];
+    titleEl.textContent = t.title || '未命名';
+    artistEl.textContent = t.artist || '';
+    coverEl.src = t.cover || DEFAULT_COVER;
+    audio.src = t.src;
+    syncActive();
+  };
+
+  const safePlay = () => {
+    if (!tracks.length) return;
+    if (index < 0) loadTrack(0);
+    audio.play().catch(() => {});
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    if (playing) {
+      audio.pause();
+    } else {
+      safePlay();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    const base = index < 0 ? 0 : index;
+    loadTrack(base - 1);
+    if (playing) audio.play().catch(() => {});
+  });
+
+  nextBtn.addEventListener('click', () => {
+    loadTrack(index + 1);
+    if (playing) audio.play().catch(() => {});
+  });
+
+  // 展开 / 收起播放列表
+  listToggle.addEventListener('click', () => {
+    const open = playerEl.classList.toggle('list-open');
+    listToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  // 点列表里的某一首
+  listEl.addEventListener('click', (event) => {
+    const item = event.target.closest('.player-track');
+    if (!item) return;
+    loadTrack(Number(item.dataset.index));
+    audio.play().catch(() => {});
+  });
+
+  audio.addEventListener('ended', () => {
+    if (playing) {
+      loadTrack(index + 1);
+      audio.play().catch(() => {});
+    }
+  });
+  audio.addEventListener('play', () => setPlaying(true));
+  audio.addEventListener('pause', () => setPlaying(false));
+
+  // 音频加载失败时给出提示（例如文件不存在、格式不支持）
+  audio.addEventListener('error', () => {
+    setPlaying(false);
+    const t = tracks[index];
+    if (t) {
+      artistEl.textContent = '无法播放：请检查文件是否存在或格式是否受支持';
+    }
+  });
+
+  fetch(PLAYLIST_URL)
+    .then((res) => {
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    })
+    .then((data) => {
+      tracks = Array.isArray(data?.tracks) ? data.tracks : [];
+      if (tracks.length) {
+        renderList();
+        loadTrack(0);
+        // 只有一首歌时不需要列表按钮
+        if (tracks.length < 2) listToggle.hidden = true;
+      } else {
+        titleEl.textContent = '暂无音乐';
+        artistEl.textContent = '把音乐放进 public/music/ 并更新 playlist.json';
+        prevBtn.disabled = true;
+        toggleBtn.disabled = true;
+        nextBtn.disabled = true;
+      }
+    })
+    .catch(() => {
+      titleEl.textContent = '播放列表加载失败';
+    });
+</script>

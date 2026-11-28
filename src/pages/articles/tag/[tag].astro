@@ -1,6 +1,8 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import TagPanel from '../../../components/TagPanel.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { resolveCover } from '../../../lib/cover';
 import { getCollection } from 'astro:content';
 
 // 为每个标签生成一个页面：/articles/tag/标签名/
@@ -31,13 +33,14 @@ const { tag, matches } = Astro.props;
 
       <ul class="post-list">
         {matches.map((article) => (
-          <li class="post-card">
-            <a href={`/articles/${article.id}/`}>
-              <h2>{article.data.title}</h2>
-              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
-              {article.data.description && <p>{article.data.description}</p>}
-            </a>
-          </li>
+          <PostCard
+            href={`/articles/${article.id}/`}
+            title={article.data.title}
+            date={article.data.date}
+            description={article.data.description}
+            cover={resolveCover(article)}
+            tags={article.data.tags}
+          />
         ))}
       </ul>
     </div>

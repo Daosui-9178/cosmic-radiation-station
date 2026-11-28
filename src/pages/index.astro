@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { resolveCover } from '../lib/cover';
 import { getCollection } from 'astro:content';
 
 // 拿到所有文章，按日期从新到旧排序，首页只显示最近 5 篇
@@ -8,7 +10,7 @@ const articles = (await getCollection('articles'))
   .slice(0, 5);
 ---
 
-<Layout title="首页" description="我的个人网站，记录日记和想法">
+<Layout title="首页" description="我的个人网站，记录琐记和想法">
   <main>
     <section class="hero">
       <h1>宇宙电波基地</h1>
@@ -18,8 +20,11 @@ const articles = (await getCollection('articles'))
         我正在学习成为一名游戏开发者，学习之路还很长，我得慢慢来。
       </p>
       <p>
-        这是我的作品集网站，里面是一些我已经做完的游戏<code>我还没做很抱歉，做完了这里会po上来<code>
+        这是我的作品集网站，里面是一些我已经做完的游戏<code>我还没做很抱歉，做完了这里会po上来</code>
       </p>
+      <p>
+      哦对了，左下角的按钮是导航栏，感觉好多时候人们都注意不到，这里提一嘴，以后可能会换成更好的UI，暂时先用这个喽...
+      </P>
     </section>
 
     <section>
@@ -33,13 +38,14 @@ const articles = (await getCollection('articles'))
       }
       <ul class="post-list">
         {articles.map((article) => (
-          <li class="post-card">
-            <a href={`/articles/${article.id}/`}>
-              <h3>{article.data.title}</h3>
-              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
-              {article.data.description && <p>{article.data.description}</p>}
-            </a>
-          </li>
+          <PostCard
+            href={`/articles/${article.id}/`}
+            title={article.data.title}
+            date={article.data.date}
+            description={article.data.description}
+            cover={resolveCover(article)}
+            heading="h3"
+          />
         ))}
       </ul>
       <p><a href="/articles/">查看全部文章 →</a></p>

@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TagPanel from '../../components/TagPanel.astro';
+import PostCard from '../../components/PostCard.astro';
+import { resolveCover } from '../../lib/cover';
 import { getCollection } from 'astro:content';
 
 // 按日期从新到旧排列
@@ -17,20 +19,14 @@ const articles = (await getCollection('articles')).sort(
 
       <ul class="post-list">
         {articles.map((article) => (
-          <li class="post-card">
-            <a href={`/articles/${article.id}/`}>
-              <h2>{article.data.title}</h2>
-              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
-              {article.data.description && <p>{article.data.description}</p>}
-              {article.data.tags.length > 0 && (
-                <div class="tag-pills">
-                  {article.data.tags.map((tag) => (
-                    <span class="tag-pill">#{tag}</span>
-                  ))}
-                </div>
-              )}
-            </a>
-          </li>
+          <PostCard
+            href={`/articles/${article.id}/`}
+            title={article.data.title}
+            date={article.data.date}
+            description={article.data.description}
+            cover={resolveCover(article)}
+            tags={article.data.tags}
+          />
         ))}
       </ul>
     </div>
