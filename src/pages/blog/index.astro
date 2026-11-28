@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+// 按日期从新到旧排列
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<Layout title="日记" description="所有日记列表" protected>
+  <main>
+    <h1>所有日记</h1>
+    <p>共 {posts.length} 篇</p>
+
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li class="post-card">
+          <a href={`/blog/${post.id}/`}>
+            <h2>{post.data.title}</h2>
+            <time>{post.data.date.toLocaleDateString('zh-CN')}</time>
+            {post.data.description && <p>{post.data.description}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>

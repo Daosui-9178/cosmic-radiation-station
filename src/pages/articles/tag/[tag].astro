@@ -1,0 +1,47 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import TagPanel from '../../../components/TagPanel.astro';
+import { getCollection } from 'astro:content';
+
+// 为每个标签生成一个页面：/articles/tag/标签名/
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  const tags = [...new Set(articles.flatMap((article) => article.data.tags))];
+
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      matches: articles
+        .filter((article) => article.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
+    },
+  }));
+}
+
+const { tag, matches } = Astro.props;
+---
+
+<Layout title={`标签：${tag}`} description={`带有「${tag}」标签的文章`}>
+  <main class="articles-layout">
+    <div class="articles-main">
+      <p class="crumb"><a href="/articles/">← 全部文章</a></p>
+      <h1>标签：{tag}</h1>
+      <p>共 {matches.length} 篇</p>
+
+      <ul class="post-list">
+        {matches.map((article) => (
+          <li class="post-card">
+            <a href={`/articles/${article.id}/`}>
+              <h2>{article.data.title}</h2>
+              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
+              {article.data.description && <p>{article.data.description}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <TagPanel active={tag} />
+  </main>
+</Layout>

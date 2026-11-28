@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+// 拿到所有文章，按日期从新到旧排序，首页只显示最近 5 篇
+const articles = (await getCollection('articles'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+---
+
+<Layout title="首页" description="我的个人网站，记录日记和想法">
+  <main>
+    <section class="hero">
+      <h1>你好，欢迎来到我的小站 👋</h1>
+      <p>这里是我的日记本和博客。写代码、记生活、存想法。</p>
+      <p>
+        首页代码在 <code>src/pages/index.astro</code>，
+        想改这段话直接编辑那个文件就行。
+      </p>
+    </section>
+
+    <section>
+      <h2>最近的文章</h2>
+      {
+        articles.length === 0 && (
+          <p>
+            还没有文章。去 <code>src/content/articles/</code> 里新建一个 .md 文件试试吧！
+          </p>
+        )
+      }
+      <ul class="post-list">
+        {articles.map((article) => (
+          <li class="post-card">
+            <a href={`/articles/${article.id}/`}>
+              <h3>{article.data.title}</h3>
+              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
+              {article.data.description && <p>{article.data.description}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p><a href="/articles/">查看全部文章 →</a></p>
+    </section>
+  </main>
+</Layout>

@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TagPanel from '../../components/TagPanel.astro';
+import { getCollection } from 'astro:content';
+
+// 按日期从新到旧排列
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<Layout title="文章" description="所有文章列表">
+  <main class="articles-layout">
+    <div class="articles-main">
+      <h1>所有文章</h1>
+      <p>共 {articles.length} 篇</p>
+
+      <ul class="post-list">
+        {articles.map((article) => (
+          <li class="post-card">
+            <a href={`/articles/${article.id}/`}>
+              <h2>{article.data.title}</h2>
+              <time>{article.data.date.toLocaleDateString('zh-CN')}</time>
+              {article.data.description && <p>{article.data.description}</p>}
+              {article.data.tags.length > 0 && (
+                <div class="tag-pills">
+                  {article.data.tags.map((tag) => (
+                    <span class="tag-pill">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <TagPanel />
+  </main>
+</Layout>

@@ -1,0 +1,630 @@
+/* ============================================
+   全局样式：左侧导航 + 内容区
+   改颜色、字体、布局都在这个文件里。
+   ============================================ */
+
+:root {
+  --bg: #faf9f7;         /* 页面背景色 */
+  --card: #ffffff;       /* 侧栏 / 卡片背景色 */
+  --text: #24292f;       /* 正文文字色 */
+  --muted: #6b7280;      /* 次要文字色 */
+  --accent: #0f766e;     /* 强调色（链接、引用等） */
+  --border: #e5e7eb;     /* 边框色 */
+
+  --sidebar-w: 260px;    /* 左侧导航栏宽度，调宽调窄改这里 */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  line-height: 1.75;
+
+  /* 全站背景图：所有页面共用 public/cover.png */
+  background-color: var(--bg);          /* 图片加载失败时的兜底底色 */
+  background-image: url('/cover.png');
+  background-position: center;
+  background-size: cover;               /* 铺满视口、按比例裁切 */
+  background-repeat: no-repeat;
+  background-attachment: fixed;         /* 滚动时背景不动（iOS 会忽略） */
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 整体框架：左栏 + 右栏 ---------- */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  column-gap: 2rem;
+  padding: 1.5rem;        /* 四周留白，让侧栏不贴边框 */
+  min-height: 100vh;
+}
+
+/* ---------- 左下角悬浮导航：收起时是一条长条 ---------- */
+.sidebar {
+  position: fixed;
+  left: 3.5rem;                    /* 右移，给左侧溢出的圆形图标留出空间 */
+  bottom: 1.5rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 240px;                    /* 长条宽度 */
+  padding: 0.35rem;
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 6px 8px 16px -6px rgba(0, 0, 0, 0.16);
+  overflow: visible;               /* 允许图标超出长条边界 */
+}
+
+/* ---------- 导航项（收起时折叠隐藏） ---------- */
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;   /* 收起时不可见、不可点击、不可聚焦 */
+  transition:
+    max-height 0.25s ease,
+    opacity 0.18s ease,
+    visibility 0s linear 0.25s;   /* 等收起动画放完再隐藏 */
+}
+
+/* 展开时菜单与长条之间的间距：用伪元素占位，
+   这样收起时它会和菜单一起被裁掉，不会留下一块可点击的透明区域。
+   3.6rem 是为了让圆形图片（向上高出长条约 39px）不遮住最后一项的文字 */
+.side-nav::after {
+  content: '';
+  display: block;
+  height: 3.6rem;
+}
+
+.sidebar.open .side-nav {
+  max-height: 360px;   /* 要大于「菜单内容 + 间隙」，否则间隙会被裁掉 */
+  opacity: 1;
+  visibility: visible;
+  transition:
+    max-height 0.25s ease,
+    opacity 0.18s ease,
+    visibility 0s;
+}
+
+.side-nav a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.side-nav a:hover {
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* 当前所在栏目高亮 */
+.side-nav a.active {
+  background: #e6f2ec;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- 展开 / 收起按钮 ---------- */
+/* ---------- 长条本体：左侧图标位，右侧留白 ---------- */
+.nav-toggle {
+  position: relative;      /* 作为图标的定位参照，让图标能溢出长条 */
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 40px;
+  padding: 0 0.75rem 0 2.9rem;   /* 左侧留出圆形图片占用的宽度 */
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.nav-toggle:hover {
+  background: var(--bg);
+}
+
+/* 左侧圆形图标：90px，底部与长条底边齐平，圆心上缘高出长条 */
+.nav-icon {
+  position: absolute;
+  left: calc(-45px - 0.35rem);        /* 圆心对齐长条（卡片）左边缘 */
+  bottom: -0.35rem;                   /* 底部与长条底边对齐 */
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;                 /* 圆形 */
+  background: var(--card);
+  font-size: 2.4rem;                  /* emoji 大小 */
+  line-height: 1;
+  object-fit: cover;                  /* 换成 <img> 时防止拉伸 */
+}
+
+/* 长条里的站名：粗体 */
+.nav-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  white-space: nowrap;                /* 不换行 */
+  overflow: hidden;
+  text-overflow: ellipsis;            /* 太长时以省略号收尾 */
+}
+
+/* ---------- 右侧内容区 ---------- */
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;     /* 防止长内容把布局撑破 */
+  grid-column: 2;   /* 固定在第二列：侧栏是 fixed 已脱离网格，不显式指定会被排到第一列 */
+}
+
+/* ---------- 主体 ---------- */
+main {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  flex: 1;
+}
+
+.hero {
+  padding: 2rem 0 1rem;
+}
+
+.hero h1 {
+  font-size: 2.2rem;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+}
+
+code {
+  background: #eceff1;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+/* ---------- 文章列表卡片 ---------- */
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.post-card a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  color: inherit;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.post-card a:hover {
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.post-card h2,
+.post-card h3 {
+  margin: 0 0 0.25rem;
+}
+
+.post-card time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.post-card p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+/* ---------- 文章正文 ---------- */
+article .post-date {
+  color: var(--muted);
+}
+
+article .tags {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+article img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+article blockquote {
+  margin: 1.5rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: #f0f7f6;
+  border-radius: 0 8px 8px 0;
+  color: #374151;
+}
+
+article table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+article th,
+article td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ============================================
+   手机适配：导航仍固定在左下角，只是离边更近
+   ============================================ */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    padding: 1rem 1.75rem;   /* 左右加宽，给竖直条带让出位置 */
+  }
+
+  /* 手机端只有一列 */
+  .content {
+    grid-column: 1;
+  }
+
+  .sidebar {
+    left: 3rem;
+    bottom: 1.5rem;
+  }
+
+  main {
+    padding: 1.5rem 0.25rem 6rem;   /* 底部留白，避免内容被角落导航挡住 */
+  }
+
+  .site-footer {
+    padding: 0 0.25rem 1rem;
+  }
+}
+
+/* ============================================
+   日记密码门
+   ============================================ */
+body.locked .content {
+  visibility: hidden;   /* 未解锁时正文不可见 */
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 15;          /* 低于导航（20），方便随时切走 */
+  display: none;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(250, 249, 247, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+body.locked .gate {
+  display: grid;
+}
+
+.gate-box {
+  width: 100%;
+  max-width: 320px;
+  padding: 1.75rem 1.5rem;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  text-align: center;
+}
+
+.gate-box h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.gate-box p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.gate-box input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.gate-box input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.gate-box button {
+  width: 100%;
+  padding: 0.65rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.gate-box button:hover {
+  filter: brightness(1.08);
+}
+
+.gate-box .gate-error {
+  margin: 0.75rem 0 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+/* ============================================
+   文章列表：正文 + 右侧标签面板
+   ============================================ */
+.articles-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 2rem;
+  align-items: start;
+  max-width: 1000px;   /* 比正文默认的 760px 宽一点，给标签栏留位置 */
+}
+
+.articles-main {
+  min-width: 0;
+}
+
+.crumb {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* 右侧标签面板 */
+.tag-panel {
+  position: sticky;
+  top: 2rem;
+  padding: 1rem 0.85rem;
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 6px 8px 16px -6px rgba(0, 0, 0, 0.08);
+}
+
+.tag-panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.tag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tag-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tag-list a:hover {
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tag-list a.active {
+  background: #e6f2ec;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tag-count {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+/* 文章卡片 / 详情页里的标签小药丸 */
+.tag-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #e6f2ec;
+  color: var(--accent);
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.tag-pill:hover {
+  text-decoration: none;
+  filter: brightness(0.97);
+}
+
+article .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 900px) {
+  .articles-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tag-panel {
+    position: static;
+  }
+}
+
+/* ============================================
+   左右两侧的竖直循环条带
+   ============================================ */
+.v-ticker {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 48px;               /* 32px 的 1.5 倍 */
+  overflow: hidden;
+  background: var(--card);
+  pointer-events: none;      /* 不挡住页面点击 */
+  z-index: 5;
+}
+
+.v-ticker--left {
+  left: 0;
+  border-right: 1px solid var(--border);
+}
+
+.v-ticker--right {
+  right: 0;
+  border-left: 1px solid var(--border);
+}
+
+.v-ticker-track {
+  display: flex;
+  flex-direction: column;
+  animation: v-ticker-up 40s linear infinite;
+}
+
+.v-ticker-track img {
+  display: block;
+  width: 48px;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+/* 右侧反向滚动，左右对称 */
+.v-ticker--right .v-ticker-track {
+  animation-name: v-ticker-down;
+}
+
+/* 四张同图首尾相接，每次移动 1/4（正好一张图的高度）→ 无缝循环 */
+@keyframes v-ticker-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-25%);
+  }
+}
+
+@keyframes v-ticker-down {
+  from {
+    transform: translateY(-25%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-ticker-track {
+    animation: none;
+  }
+}
+
+/* 手机上变窄显示，而不是隐藏 */
+@media (max-width: 900px) {
+  .v-ticker {
+    width: 24px;             /* 16px 的 1.5 倍 */
+  }
+
+  .v-ticker-track img {
+    width: 24px;
+  }
+}
+
+/* 大屏时左右多留一点，避免 48px 的条带压到内容 */
+@media (min-width: 901px) {
+  .shell {
+    padding: 1.5rem 3.5rem;
+  }
+}
+
+/* ============================================
+   文章详情页：整屏纯色背景
+   ============================================ */
+.article-page {
+  padding: 0;             /* 去掉 main 默认的上下留白 */
+  margin-top: -1.5rem;    /* 抵消 .shell 的顶部内边距，让色块顶到屏幕顶部 */
+}
+
+.article-body {
+  background: #5b9cbf;
+  min-height: 100vh;      /* 铺满一屏，与屏幕上下相接 */
+  min-height: 100dvh;     /* 手机上避开地址栏高度 */
+  padding: 3rem 2rem;
+  border-radius: 0;       /* 通栏，不要圆角 */
+}
+
+@media (max-width: 720px) {
+  .article-page {
+    margin-top: -1rem;   /* 手机端 .shell 上内边距是 1rem，这里同步 */
+  }
+
+  .article-body {
+    padding: 2rem 1.25rem;
+  }
+}

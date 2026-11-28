@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import PasswordGate from '../components/PasswordGate.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  protected?: boolean; // 是否给该页面加密码门
+}
+
+const { title, description, protected: isProtected = false } = Astro.props;
+const siteTitle = '岩户稻岁的未来电波基地';
+const pathname = Astro.url.pathname;
+
+// 导航项集中在这里，以后加页面只改这个数组（顺序就是显示顺序）
+const navItems = [
+  { href: '/', label: '首页' },
+  { href: '/articles/', label: '文章' },
+  { href: '/about/', label: '关于' },
+  { href: '/blog/', label: '日记' },
+];
+
+// 判断当前页面属于哪个栏目，用于左侧导航高亮
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/png" href="/website_icon.png" />
+    <title>{title} | {siteTitle}</title>
+  </head>
+  <body class:list={{ locked: isProtected }}>
+    <!-- 左右两侧的竖直循环条带（纯装饰）：四张同图首尾相接，滚动 1/4 即无缝循环 -->
+    <div class="v-ticker v-ticker--left" aria-hidden="true">
+      <div class="v-ticker-track">
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+      </div>
+    </div>
+
+    <div class="v-ticker v-ticker--right" aria-hidden="true">
+      <div class="v-ticker-track">
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+        <img src="/cosmic-radio-station-v.png" alt="" />
+      </div>
+    </div>
+
+    <div class="shell">
+      <!-- 左下角悬浮导航：默认收起，悬停（桌面）/ 点击（触屏）展开 -->
+      <aside class="sidebar" id="sidebar">
+        <nav class="side-nav">
+          {navItems.map((item) => (
+            <a href={item.href} class:list={{ active: isActive(item.href) }}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-label="展开或收起导航"
+          aria-expanded="false"
+        >
+          <img class="nav-icon" src="/guilde_colume.jpg" alt="" />
+          <span class="nav-title">{siteTitle}</span>
+        </button>
+      </aside>
+
+      <!-- 右侧内容区 -->
+      <div class="content">
+        <slot />
+        <footer class="site-footer">
+          <p>© 2026 {siteTitle} · 用 Astro 搭建</p>
+        </footer>
+      </div>
+    </div>
+
+    {isProtected && <PasswordGate />}
+
+    <script>
+      const sidebar = document.getElementById('sidebar');
+      const toggle = sidebar?.querySelector('.nav-toggle');
+
+      const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const narrowQuery = window.matchMedia('(max-width: 720px)');
+
+      // 宽屏 + 有鼠标 → 用悬停；其余（手机、触屏、窄窗口）→ 用点击
+      let useHover = hoverQuery.matches && !narrowQuery.matches;
+      const syncMode = () => {
+        useHover = hoverQuery.matches && !narrowQuery.matches;
+      };
+      hoverQuery.addEventListener('change', syncMode);
+      narrowQuery.addEventListener('change', syncMode);
+
+      const setOpen = (open) => {
+        sidebar?.classList.toggle('open', open);
+        toggle?.setAttribute('aria-expanded', String(open));
+      };
+
+      if (sidebar) {
+        // 桌面：鼠标移入展开，移出收起
+        sidebar.addEventListener('mouseenter', () => {
+          if (useHover) setOpen(true);
+        });
+        sidebar.addEventListener('mouseleave', () => {
+          if (useHover) setOpen(false);
+        });
+
+        // 触屏 / 窄屏：点一下展开，再点一下收起
+        sidebar.addEventListener('click', (event) => {
+          if (useHover) return;
+          const target = event.target;
+          if (target instanceof Element && target.closest('a')) return; // 点链接正常跳转
+          setOpen(!sidebar.classList.contains('open'));
+        });
+
+        // 点页面其他位置时收起
+        document.addEventListener('click', (event) => {
+          if (useHover) return;
+          const target = event.target;
+          if (target instanceof Node && !sidebar.contains(target)) setOpen(false);
+        });
+      }
+    </script>
+  </body>
+</html>
