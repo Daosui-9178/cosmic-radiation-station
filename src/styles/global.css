@@ -993,11 +993,14 @@ main h2 {
   transition: opacity 0.3s ease;  /* 与退出的淡出同速：0.3s、无延迟、同时开始 */
 }
 
-/* loading.png 作为加载界面的背景：开始被黑色盖住，随进度被白色从下往上填满 */
+/* loading.webp 作为加载界面的背景：黑白填充只作用于图片形状，透明区域保持透明 */
 .page-loader-art {
   position: absolute;
   inset: 0;
   background: url('/loading.webp') center / cover no-repeat;
+  /* 用图片自己的 alpha 做蒙版：黑色层与白色填充层只会出现在图片不透明的地方 */
+  -webkit-mask: url('/loading.webp') center / cover no-repeat;
+  mask: url('/loading.webp') center / cover no-repeat;
 }
 
 .page-loader-art::before {
@@ -1023,7 +1026,6 @@ main h2 {
   font-weight: 700;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;  /* 数字等宽，跳动时不左右晃 */
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- 切出：两侧条带弹性飞出并消失 ---------- */

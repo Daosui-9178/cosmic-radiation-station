@@ -10,12 +10,10 @@ import Layout from '../layouts/Layout.astro';
       关于我
     </button>
 
-    <!-- 关于我：这一块的内容留给你自己写 -->
     <section class="about-panel" id="about-me" hidden>
       <p>这里写关于你自己的介绍——你是谁、在做什么、喜欢什么。</p>
     </section>
 
-    <!-- 关于网站：原有的内容都放这里 -->
     <section class="about-panel" id="about-site">
       <p>
         这个网站是我用 <a href="https://astro.build">Astro</a> 搭建的，
@@ -34,12 +32,15 @@ import Layout from '../layouts/Layout.astro';
       <p>
         第一次修改网站，优化了整体的ui，将日记改为琐记，并取消密码。同时增加了音乐播放器（和酷到出水的点击效果！）
       </p>
+      <p>2026.11.29</p>
+      <p>
+        第二次修改网站，增加了加载动画，修改了一些ui，今后准备开始写一些文章，实际丰满这个网站。
+      </p>
     </section>
   </main>
 </Layout>
 
 <script>
-  // 「关于我 / 关于网站」切换：整块内容在客户端路由换页后会被重建，所以每次都要重新绑定
   const initAboutSwitch = () => {
     const button = document.getElementById('about-switch');
     const mePanel = document.getElementById('about-me');
@@ -55,7 +56,6 @@ import Layout from '../layouts/Layout.astro';
     };
 
     button.addEventListener('click', () => {
-      // hidden 为 true 说明当前在「关于网站」，点击切到「关于我」
       setView(mePanel.hidden);
     });
   };
