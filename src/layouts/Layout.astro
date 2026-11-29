@@ -30,7 +30,7 @@ const isActive = (href: string) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <ClientRouter />
+    <ClientRouter fallback="none" />
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/png" href="/website_icon.png" />
     <title>{title} | {siteTitle}</title>
@@ -94,6 +94,16 @@ const isActive = (href: string) =>
 
     <!-- 悬浮音乐播放器：在导航栏上方，导航展开时会自动上移避让 -->
     <MusicPlayer />
+
+    <!-- 页面切换加载动画层：深蓝底 + 白色百分比 -->
+    <div
+      class="page-loader"
+      id="page-loader"
+      aria-hidden="true"
+      data-astro-transition-persist="page-loader"
+    >
+      <div class="page-loader-percent" id="page-loader-percent">0%</div>
+    </div>
 
     <script>
       const sidebar = document.getElementById('sidebar');
@@ -329,4 +339,92 @@ const isActive = (href: string) =>
       requestAnimationFrame(loop);
     }
   }
+</script>
+
+<script>
+  // 页面切换加载动画：
+  // 切出：两侧条带弹性飞出 → 网点放大 → 深蓝底 + 白色百分比
+  // 切入：百分比到 100 → 深蓝淡出 → 条带弹回原位 → 网点缩回
+  const loaderEl = document.getElementById('page-loader');
+  const percentEl = document.getElementById('page-loader-percent');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let loading = false;
+  let startedAt = 0;
+  let timer = 0;
+  let progress = 0;
+
+  const ENTRANCE_MS = 600;  // 入场动画走完所需时间（条带 0.6s，为三者中最长）
+  const MAX_WAIT = 6000;    // 兜底：超过 6 秒强制收起
+
+  const RAMP_START = 0;     // 与深蓝同时开始计数
+  const RAMP_MS = 500;      // 0 → 90% 匀速走完所需时间
+  const RAMP_MAX = 90;      // 最多涨到 90%，剩下的等页面真正就绪
+
+  const renderPercent = () => {
+    if (percentEl) percentEl.textContent = `${Math.round(progress)}%`;
+  };
+
+  const setProgress = (value) => {
+    // 进度只增不减，避免数字往回跳
+    progress = Math.min(100, Math.max(progress, value));
+    renderPercent();
+  };
+
+  const show = () => {
+    if (loading || reduceMotion) return;
+    loading = true;
+    startedAt = performance.now();
+    progress = 0;
+    renderPercent();
+
+    document.documentElement.classList.add('loading');
+    loaderEl?.classList.add('show');
+
+    // 匀速：进度严格按「已用时间 / 总时长」计算，不受定时器抖动影响
+    const tick = () => {
+      if (!loading) return;
+      const elapsed = performance.now() - startedAt;
+      const p = elapsed <= RAMP_START
+        ? 0
+        : Math.min(RAMP_MAX, ((elapsed - RAMP_START) / RAMP_MS) * RAMP_MAX);
+      setProgress(p);
+      timer = window.setTimeout(tick, 50);
+    };
+    tick();
+
+    window.setTimeout(() => {
+      if (loading) hide();
+    }, MAX_WAIT);
+  };
+
+  // 新页面准备完成（已下载解析，马上要换 DOM）：把进度顶到 90
+  const snapToPrepared = () => {
+    if (!loading) return;
+    setProgress(90);
+  };
+
+  const hide = () => {
+    if (!loading) return;
+    loading = false;
+    window.clearTimeout(timer);
+    setProgress(100);
+
+    const wait = Math.max(0, ENTRANCE_MS - (performance.now() - startedAt));
+
+    window.setTimeout(() => {
+      document.documentElement.classList.remove('loading');
+      document.documentElement.classList.add('loading-exit');
+      loaderEl?.classList.remove('show');
+
+      // 退出动画（约 1.2s）结束后清理状态
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('loading-exit');
+      }, 1500);
+    }, wait);
+  };
+
+  document.addEventListener('astro:before-preparation', show);
+  document.addEventListener('astro:after-preparation', snapToPrepared);
+  document.addEventListener('astro:after-swap', hide);
 </script>

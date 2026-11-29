@@ -26,7 +26,17 @@ const tags = [...counts.entries()].sort(
 
 <aside class="tag-panel">
   <h2>标签</h2>
-  <ul class="tag-list">
+
+  <input
+    type="search"
+    id="tag-search"
+    class="tag-search"
+    placeholder="搜索标签…"
+    aria-label="搜索标签"
+    autocomplete="off"
+  />
+
+  <ul class="tag-list" id="tag-list">
     {
       tags.map(([tag, count]) => (
         <li>
@@ -38,4 +48,39 @@ const tags = [...counts.entries()].sort(
       ))
     }
   </ul>
+
+  <p class="tag-empty" id="tag-empty" hidden>没有匹配的标签</p>
 </aside>
+
+<script>
+  // 标签搜索：按输入内容过滤右侧标签列表
+  const initTagSearch = () => {
+    const input = document.getElementById('tag-search');
+    const list = document.getElementById('tag-list');
+    const empty = document.getElementById('tag-empty');
+    if (!input || !list || input.dataset.ready === '1') return;
+    input.dataset.ready = '1';
+
+    const items = Array.from(list.querySelectorAll('li'));
+
+    const applyFilter = () => {
+      const keyword = input.value.trim().toLowerCase();
+      let visible = 0;
+
+      for (const li of items) {
+        const text = (li.textContent || '').toLowerCase();
+        const match = keyword === '' || text.includes(keyword);
+        li.hidden = !match;
+        if (match) visible += 1;
+      }
+
+      if (empty) empty.hidden = visible > 0;
+    };
+
+    input.addEventListener('input', applyFilter);
+  };
+
+  // 客户端路由换页后标签面板会重新生成，需要重新绑定
+  document.addEventListener('astro:page-load', initTagSearch);
+  initTagSearch();
+</script>

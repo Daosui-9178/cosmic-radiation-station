@@ -3,11 +3,24 @@ import Layout from '../../layouts/Layout.astro';
 import PostCard from '../../components/PostCard.astro';
 import { resolveCover } from '../../lib/cover';
 import { getCollection } from 'astro:content';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// 按日期从新到旧排列
-const posts = (await getCollection('posts')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
+// 修改时间越晚越靠前：先按日期倒序，日期相同时再按文件修改时间倒序
+const mtime = (entry: { filePath?: string }) => {
+  if (!entry.filePath) return 0;
+  try {
+    return fs.statSync(path.resolve(entry.filePath)).mtimeMs;
+  } catch {
+    return 0;
+  }
+};
+
+const posts = (await getCollection('posts')).sort((a, b) => {
+  const byDate = b.data.date.getTime() - a.data.date.getTime();
+  if (byDate !== 0) return byDate;
+  return mtime(b) - mtime(a);
+});
 ---
 
 <Layout title="琐记" description="所有琐记列表">
