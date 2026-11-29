@@ -1,8 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PostCard from '../../components/PostCard.astro';
-import { resolveCover } from '../../lib/cover';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -21,23 +19,75 @@ const posts = (await getCollection('posts')).sort((a, b) => {
   if (byDate !== 0) return byDate;
   return mtime(b) - mtime(a);
 });
+
+// 直接把每篇琐记的正文渲染到列表里，不用点进去
+const entries = await Promise.all(
+  posts.map(async (post) => ({
+    post,
+    Content: (await render(post)).Content,
+  }))
+);
 ---
 
-<Layout title="琐记" description="所有琐记列表">
+<Layout title="琐记" description="所有琐记">
   <main>
     <h1>所有琐记</h1>
-    <p>共 {posts.length} 篇</p>
 
-    <ul class="post-list">
-      {posts.map((post) => (
-        <PostCard
-          href={`/blog/${post.id}/`}
-          title={post.data.title}
-          date={post.data.date}
-          description={post.data.description}
-          cover={resolveCover(post)}
-        />
-      ))}
-    </ul>
+    <div class="diary-list">
+      {
+        entries.map(({ post, Content }) => (
+          <article class="diary-entry">
+            <time class="diary-date">{post.data.date.toLocaleDateString('zh-CN')}</time>
+            <div class="diary-body">
+              <Content />
+            </div>
+            <button class="diary-expand" type="button" hidden>
+              展开全文
+            </button>
+          </article>
+        ))
+      }
+    </div>
   </main>
 </Layout>
+
+<script>
+  // 琐记过长时折叠，点按钮展开；换页后内容会被重建，所以每次都要重新检查
+  const initDiaryClamp = () => {
+    const entries = document.querySelectorAll('.diary-entry');
+
+    entries.forEach((entry) => {
+      const body = entry.querySelector('.diary-body');
+      const button = entry.querySelector('.diary-expand');
+      if (!body || !button || body.dataset.clampReady === '1') return;
+      body.dataset.clampReady = '1';
+
+      let wired = false;
+
+      const measure = () => {
+        // 折叠态下 scrollHeight 是完整高度，clientHeight 是被限制后的高度
+        const tooLong = body.scrollHeight - body.clientHeight > 8;
+        if (!tooLong || wired) return;
+
+        wired = true;
+        body.classList.add('clamped');   // 只有超长时才加渐隐
+        button.hidden = false;
+
+        button.addEventListener('click', () => {
+          const expanded = body.classList.toggle('expanded');
+          button.textContent = expanded ? '收起' : '展开全文';
+        });
+      };
+
+      measure();
+
+      // 图片加载后高度会变，补测一次
+      body.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('load', measure, { once: true });
+      });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initDiaryClamp);
+  initDiaryClamp();
+</script>

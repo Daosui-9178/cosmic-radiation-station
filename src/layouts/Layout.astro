@@ -17,7 +17,7 @@ const navItems = [
   { href: '/', label: '首页' },
   { href: '/articles/', label: '文章' },
   { href: '/blog/', label: '琐记' },
-  { href: '/about/', label: '关于' },
+  { href: '/about/', label: '关于我（和这个网站）' },
 ];
 
 // 判断当前页面属于哪个栏目，用于左侧导航高亮
@@ -102,6 +102,10 @@ const isActive = (href: string) =>
       aria-hidden="true"
       data-astro-transition-persist="page-loader"
     >
+      <!-- loading.png 作为背景，随进度从黑色被白色填满 -->
+      <div class="page-loader-art" aria-hidden="true">
+        <div class="page-loader-fill" id="page-loader-fill"></div>
+      </div>
       <div class="page-loader-percent" id="page-loader-percent">0%</div>
     </div>
 
@@ -347,6 +351,7 @@ const isActive = (href: string) =>
   // 切入：百分比到 100 → 深蓝淡出 → 条带弹回原位 → 网点缩回
   const loaderEl = document.getElementById('page-loader');
   const percentEl = document.getElementById('page-loader-percent');
+  const fillEl = document.getElementById('page-loader-fill');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let loading = false;
@@ -354,15 +359,17 @@ const isActive = (href: string) =>
   let timer = 0;
   let progress = 0;
 
-  const ENTRANCE_MS = 600;  // 入场动画走完所需时间（条带 0.6s，为三者中最长）
-  const MAX_WAIT = 6000;    // 兜底：超过 6 秒强制收起
+  const ENTRANCE_MS = 1200;  // 入场动画走完所需时间（条带 1.2s，与退出一致）
+  const MAX_WAIT = 6000;     // 兜底：超过 6 秒强制收起
 
-  const RAMP_START = 0;     // 与深蓝同时开始计数
-  const RAMP_MS = 500;      // 0 → 90% 匀速走完所需时间
-  const RAMP_MAX = 90;      // 最多涨到 90%，剩下的等页面真正就绪
+  const RAMP_START = 0;      // 与深蓝同时开始计数
+  const RAMP_MS = 1000;      // 0 → 90% 匀速走完所需时间
+  const RAMP_MAX = 90;       // 最多涨到 90%，剩下的等页面真正就绪
 
   const renderPercent = () => {
     if (percentEl) percentEl.textContent = `${Math.round(progress)}%`;
+    // 白色填充层随进度从底部涨起：0% 全黑，100% 全白
+    if (fillEl) fillEl.style.height = `${Math.min(100, progress)}%`;
   };
 
   const setProgress = (value) => {

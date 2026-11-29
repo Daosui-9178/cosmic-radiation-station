@@ -2,28 +2,64 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="关于" description="关于我和这个网站">
+<Layout title="关于我（和这个网站）" description="关于我和这个网站">
   <main>
-    <h1>关于</h1>
-    <p>
-      这个网站是我用 <a href="https://astro.build">Astro</a> 搭建的，
-      没事的时候就会写一点东西po上来
-    </p>
-    <p>
-    总之谢谢你抽出时间来看这个小网站了。
-    </p>
+    <h1>关于我（和这个网站）</h1>
 
-    <p>
-    更新记录    </p>
-     <p>
-    2026.11.28    </p>
-     <p>
-    网站初步上线，还有一堆没做的功能和问题，我会慢慢修，这之中就包括音乐播放，更炫酷的动画和琐记部分的改良，或许还有评论区？
-      哦对了，背景图片是仓促之下花了0秒做的，实在是太粗糙了，我还要改一版。选项的颜色也不对，真的好多啊 </p>
+    <button class="about-switch" id="about-switch" type="button" aria-pressed="false">
+      关于我
+    </button>
 
-     <p>
-    2026.11.28    </p>
-     <p>
-    第一次修改网站，优化了整体的ui，将日记改为琐记，并取消密码。同时增加了音乐播放器（和酷到出水的点击效果！）</p>
+    <!-- 关于我：这一块的内容留给你自己写 -->
+    <section class="about-panel" id="about-me" hidden>
+      <p>这里写关于你自己的介绍——你是谁、在做什么、喜欢什么。</p>
+    </section>
+
+    <!-- 关于网站：原有的内容都放这里 -->
+    <section class="about-panel" id="about-site">
+      <p>
+        这个网站是我用 <a href="https://astro.build">Astro</a> 搭建的，
+        没事的时候就会写一点东西po上来
+      </p>
+      <p>总之谢谢你抽出时间来看这个小网站了。</p>
+
+      <p>更新记录</p>
+      <p>2026.11.28</p>
+      <p>
+        网站初步上线，还有一堆没做的功能和问题，我会慢慢修，这之中就包括音乐播放，更炫酷的动画和琐记部分的改良，或许还有评论区？
+        哦对了，背景图片是仓促之下花了0秒做的，实在是太粗糙了，我还要改一版。选项的颜色也不对，真的好多啊
+      </p>
+
+      <p>2026.11.28</p>
+      <p>
+        第一次修改网站，优化了整体的ui，将日记改为琐记，并取消密码。同时增加了音乐播放器（和酷到出水的点击效果！）
+      </p>
+    </section>
   </main>
 </Layout>
+
+<script>
+  // 「关于我 / 关于网站」切换：整块内容在客户端路由换页后会被重建，所以每次都要重新绑定
+  const initAboutSwitch = () => {
+    const button = document.getElementById('about-switch');
+    const mePanel = document.getElementById('about-me');
+    const sitePanel = document.getElementById('about-site');
+    if (!button || !mePanel || !sitePanel || button.dataset.ready === '1') return;
+    button.dataset.ready = '1';
+
+    const setView = (showMe: boolean) => {
+      mePanel.hidden = !showMe;
+      sitePanel.hidden = showMe;
+      button.textContent = showMe ? '关于网站' : '关于我';
+      button.setAttribute('aria-pressed', String(showMe));
+    };
+
+    button.addEventListener('click', () => {
+      // hidden 为 true 说明当前在「关于网站」，点击切到「关于我」
+      setView(mePanel.hidden);
+    });
+  };
+
+  document.addEventListener('astro:page-load', initAboutSwitch);
+  initAboutSwitch();
+</script>
