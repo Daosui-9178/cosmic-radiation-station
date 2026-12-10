@@ -15,5 +15,5 @@ date: 2026-11-30
 玩的卡组是纯弓。
 在老破小的写字楼打牌从中午到晚上，整个行程都像是完美的千禧年玩家集体团建，符合我最纯粹的幻想。我爱三国智，我爱这个世界。
 
-![牌垫](/images/sanguozhi_ningbo_competition_1)
-![合照](/images/sanguozhi_ningbo_competition_2)
+![牌垫](/images/sanguozhi_ningbo_competition_1.jpg)
+![合照](/images/sanguozhi_ningbo_competition_2.jpg)
