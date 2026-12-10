@@ -110,7 +110,7 @@ npm run dev
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
-| 注册 / 登录报 `500: The first argument must be of type string or an instance of Buffer...` | `JWT_TOKEN` 环境变量没设置 | 在 Vercel 添加 `JWT_TOKEN`（长随机字符串）后 Redeploy |
+| 注册 / 登录报 `500: The first argument must be of type string or an instance of Buffer...` | `JWT_TOKEN` 或 `GITHUB_TOKEN` 环境变量没生效 | 在 Vercel 添加/检查这两个变量后 **Redeploy**（只在 Settings 里保存不生效） |
 | 评论区一直转圈 / 控制台报 500 | 服务端环境变量没生效 | 回 Vercel 确认变量名拼写，然后 **Redeploy** |
 | 报 401 Bad credentials | 令牌错或已过期 | 重新生成令牌，更新 `GITHUB_TOKEN` |
 | 报 404 | 仓库名写错，或令牌没勾选该仓库 | 检查 `GITHUB_REPO` 格式 `用户名/仓库名`；确认令牌的 Repository access 包含它 |
