@@ -70,7 +70,7 @@
 | `GITHUB_TOKEN` | `github_pat_...` | 第二步生成的令牌 |
 | `GITHUB_REPO` | `daosui/blog-comments` | 你的仓库全名 |
 | `GITHUB_PATH` | `data` | 可选，评论文件存放的目录 |
-| `JWT_TOKEN` | 随便一串长随机字符 | 可选，登录会话签名用 |
+| `JWT_TOKEN` | 随便一串长随机字符（建议 ≥32 位） | **必填**。注册 / 登录时用它签发令牌，不填会报 500 |
 | `SITE_NAME` | `岩户稻岁的未来电波基地` | 可选，通知邮件里显示的名字 |
 | `SITE_URL` | 你的网站地址 | 可选，站点上线后再填 |
 
@@ -110,6 +110,7 @@ npm run dev
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
+| 注册 / 登录报 `500: The first argument must be of type string or an instance of Buffer...` | `JWT_TOKEN` 环境变量没设置 | 在 Vercel 添加 `JWT_TOKEN`（长随机字符串）后 Redeploy |
 | 评论区一直转圈 / 控制台报 500 | 服务端环境变量没生效 | 回 Vercel 确认变量名拼写，然后 **Redeploy** |
 | 报 401 Bad credentials | 令牌错或已过期 | 重新生成令牌，更新 `GITHUB_TOKEN` |
 | 报 404 | 仓库名写错，或令牌没勾选该仓库 | 检查 `GITHUB_REPO` 格式 `用户名/仓库名`；确认令牌的 Repository access 包含它 |
