@@ -10,9 +10,12 @@
   <script>
     // 全站使用客户端路由换页，内容区会被整体替换，
     // 所以每次页面切换都重新加载当前路径的 giscus。
+    // 注意：首屏 astro:page-load 也会触发，必须防重复初始化，
+    // 否则同一容器里会插两个 giscus 实例，评论框状态会错乱。
     const loadGiscus = () => {
       const container = document.querySelector('.giscus');
-      if (!container) return;
+      if (!container || container.dataset.giscusLoaded === '1') return;
+      container.dataset.giscusLoaded = '1';
 
       const script = document.createElement('script');
       script.src = 'https://giscus.app/client.js';
