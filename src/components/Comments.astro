@@ -1,0 +1,38 @@
+---
+// Waline 评论组件（只用于「文章」栏目）
+import '@waline/client/style';
+
+// 部署好 Waline 后，把服务地址填到这里（以 https:// 开头，结尾不要加 /）
+// 例如：const WALINE_SERVER = 'https://my-waline.vercel.app';
+const WALINE_SERVER = '';
+const isDev = import.meta.env.DEV;
+---
+
+{
+  WALINE_SERVER ? (
+    <section class="comments">
+      <h2>评论</h2>
+      <div id="waline" data-server-url={WALINE_SERVER} />
+      <script>
+        const el = document.getElementById('waline');
+
+        if (el) {
+          import('@waline/client').then(({ init }) => {
+            init({
+              el,
+              serverURL: el.dataset.serverUrl || '',
+              lang: 'zh-CN',
+            });
+          });
+        }
+      </script>
+    </section>
+  ) : (
+    isDev && (
+      <p class="comments-hint">
+        评论区尚未启用：先部署 Waline 服务，再把地址填入
+        <code>src/components/Comments.astro</code> 的 WALINE_SERVER。
+      </p>
+    )
+  )
+}

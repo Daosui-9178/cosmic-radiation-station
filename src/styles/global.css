@@ -1122,3 +1122,23 @@ html.loading-exit .dot-field {
     transition: none;
   }
 }
+
+/* ============================================
+   文章页评论区（Waline）
+   ============================================ */
+.comments {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.comments h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.comments-hint {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

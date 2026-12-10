@@ -9,6 +9,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@waline/client": "^3.16.3",
     "astro": "^5.0.0"
   }
 }
