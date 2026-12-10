@@ -1124,7 +1124,19 @@ html.loading-exit .dot-field {
 }
 
 /* ============================================
-   文章页评论区（Waline）——暂未启用
-   恢复方法见 docs/waline-setup.md 附录 B
+   文章页评论区（Giscus）
    ============================================ */
-/* 评论功能已移除（2026-12-11），需要时按文档恢复 */
+.comments {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.comments h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.comments .giscus {
+  min-height: 150px;   /* 预留高度，iframe 加载时页面不跳动 */
+}

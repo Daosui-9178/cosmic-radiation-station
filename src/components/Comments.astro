@@ -1,0 +1,39 @@
+---
+// Giscus 评论组件：评论存在 GitHub Discussions（公开仓库 cosmic-radiation-station），
+// 不需要自建服务器。
+---
+
+<section class="comments">
+  <h2>评论</h2>
+  <div class="giscus"></div>
+
+  <script>
+    // 全站使用客户端路由换页，内容区会被整体替换，
+    // 所以每次页面切换都重新加载当前路径的 giscus。
+    const loadGiscus = () => {
+      const container = document.querySelector('.giscus');
+      if (!container) return;
+
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', 'Daosui-9178/cosmic-radiation-station');
+      script.setAttribute('data-repo-id', 'R_kgDOV_CSxw');
+      script.setAttribute('data-category', 'Announcements');
+      script.setAttribute('data-category-id', 'DIC_kwDOV_CSx84DNLNJ');
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'bottom');
+      script.setAttribute('data-theme', 'preferred_color_scheme');
+      script.setAttribute('data-lang', 'zh-CN');
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+
+      container.appendChild(script);
+    };
+
+    document.addEventListener('astro:page-load', loadGiscus);
+    loadGiscus();
+  </script>
+</section>
