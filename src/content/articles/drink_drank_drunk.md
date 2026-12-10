@@ -14,6 +14,6 @@ tags: [游戏, 评价]
 但无论如何，15块钱的价格确实不能对这个游戏要求太多了。发售前本来还在想40多咬一咬牙就当尽孝了买了呢，结果15，那就不需要思考了。  
 但梵挺可爱的....谁不喜欢呢？  
 那随便po点梵的动图好了，绝对不是因为实在想不出啥评语了。  
-![大酒1](/images/drink_drank_drunk_2.png)
+![大酒1](/images/drink_drank_drunk_2.webp)
 一口气喝到273的酒神...恐怖
-![大酒2](/images/drink_drank_drunk_3.png)
+![大酒2](/images/drink_drank_drunk_3.webp)

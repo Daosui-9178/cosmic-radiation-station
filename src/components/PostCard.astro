@@ -15,7 +15,7 @@ const { href, title, date, description, cover, tags = [], heading = 'h2' } = Ast
 
 <li class="post-card">
   <a href={href}>
-    <img class="post-card-thumb" src={cover} alt="" loading="lazy" />
+    <img class="post-card-thumb" src={cover} alt="" loading="lazy" decoding="async" />
     <div class="post-card-body">
       {heading === 'h3' ? <h3>{title}</h3> : <h2>{title}</h2>}
       <time>{date.toLocaleDateString('zh-CN')}</time>

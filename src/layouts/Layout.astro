@@ -360,7 +360,7 @@ const isActive = (href: string) =>
   let progress = 0;
 
   const ENTRANCE_MS = 1200;  // 入场动画走完所需时间（条带 1.2s，与退出一致）
-  const MAX_WAIT = 6000;     // 兜底：超过 6 秒强制收起
+  const MAX_WAIT = 3500;     // 兜底：超过 3.5 秒强制收起，避免遮罩卡住导航
 
   const RAMP_START = 0;      // 与深蓝同时开始计数
   const RAMP_MS = 1000;      // 0 → 90% 匀速走完所需时间
@@ -434,4 +434,17 @@ const isActive = (href: string) =>
   document.addEventListener('astro:before-preparation', show);
   document.addEventListener('astro:after-preparation', snapToPrepared);
   document.addEventListener('astro:after-swap', hide);
+
+  // 关键修复：图片多 / 网速慢时，浏览器原生的视图过渡（View Transition）会
+  // 冻结页面、吞掉点击，导致图片没加载完时点导航没反应。
+  // 这里立刻跳过原生过渡（本站用自绘的加载动画），保证点击导航立即生效。
+  document.addEventListener('astro:before-swap', (event) => {
+    if (event.viewTransition) {
+      try {
+        event.viewTransition.skipTransition();
+      } catch {
+        // 过渡可能尚未激活，忽略即可
+      }
+    }
+  });
 </script>
