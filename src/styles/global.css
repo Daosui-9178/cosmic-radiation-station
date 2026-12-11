@@ -1124,7 +1124,7 @@ html.loading-exit .dot-field {
 }
 
 /* ============================================
-   文章页评论区（Giscus）
+   文章页评论区（只读展示，评论在 GitHub Discussions）
    ============================================ */
 .comments {
   margin-top: 3rem;
@@ -1137,6 +1137,61 @@ html.loading-exit .dot-field {
   font-size: 1.1rem;
 }
 
-.comments .giscus {
-  min-height: 150px;   /* 预留高度，iframe 加载时页面不跳动 */
+.comments-body {
+  min-height: 80px;   /* 加载时预留高度，页面不跳动 */
+}
+
+.comments-loading,
+.comments-empty {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.comment-item {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.comment-avatar img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: block;
+}
+
+.comment-main {
+  min-width: 0;
+}
+
+.comment-meta {
+  margin: 0 0 0.25rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.comment-meta a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.comment-text {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.comments-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
 }

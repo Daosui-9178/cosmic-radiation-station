@@ -1,42 +1,87 @@
 ---
-// Giscus 评论组件：评论存在 GitHub Discussions（公开仓库 cosmic-radiation-station），
-// 不需要自建服务器。
+// 只读评论展示：评论存放在 GitHub Discussions。
+// 本站只渲染评论内容，不提供站内输入框；访客点按钮去 GitHub 评论。
+const REPO = 'Daosui-9178/cosmic-radiation-station';
+const CATEGORY_SLUG = 'general'; // 新建讨论用的分类（访客可在 GitHub 上创建）
 ---
 
 <section class="comments">
   <h2>评论</h2>
-  <div class="giscus"></div>
+  <div class="comments-body" data-repo={REPO} data-category={CATEGORY_SLUG}>
+    <p class="comments-loading">正在加载评论…</p>
+  </div>
 
   <script>
-    // 全站使用客户端路由换页，内容区会被整体替换，
-    // 所以每次页面切换都重新加载当前路径的 giscus。
-    // 注意：首屏 astro:page-load 也会触发，必须防重复初始化，
-    // 否则同一容器里会插两个 giscus 实例，评论框状态会错乱。
-    const loadGiscus = () => {
-      const container = document.querySelector('.giscus');
-      if (!container || container.dataset.giscusLoaded === '1') return;
-      container.dataset.giscusLoaded = '1';
+    const initComments = async () => {
+      const root = document.querySelector('.comments-body');
+      if (!root || root.dataset.ready === '1') return;
+      root.dataset.ready = '1';
 
-      const script = document.createElement('script');
-      script.src = 'https://giscus.app/client.js';
-      script.setAttribute('data-repo', 'Daosui-9178/cosmic-radiation-station');
-      script.setAttribute('data-repo-id', 'R_kgDOV_CSxw');
-      script.setAttribute('data-category', 'Announcements');
-      script.setAttribute('data-category-id', 'DIC_kwDOV_CSx84DNLNJ');
-      script.setAttribute('data-mapping', 'pathname');
-      script.setAttribute('data-strict', '0');
-      script.setAttribute('data-reactions-enabled', '1');
-      script.setAttribute('data-emit-metadata', '0');
-      script.setAttribute('data-input-position', 'bottom');
-      script.setAttribute('data-theme', 'preferred_color_scheme');
-      script.setAttribute('data-lang', 'zh-CN');
-      script.crossOrigin = 'anonymous';
-      script.async = true;
+      const repo = root.dataset.repo;
+      const api = `https://api.github.com/repos/${repo}`;
+      const path = location.pathname;                       // 例如 /articles/xxx/
+      const title = path.replace(/^\/+/, '');               // giscus 用去掉开头斜杠的路径作标题
+      const discussionsUrl = `https://github.com/${repo}/discussions`;
+      const newUrl = `${discussionsUrl}/new?category=${root.dataset.category}&title=${encodeURIComponent(title)}`;
 
-      container.appendChild(script);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+        );
+
+      const linkBtn = (href, text) =>
+        `<p><a class="comments-link" href="${href}" target="_blank" rel="noopener">${text} →</a></p>`;
+
+      try {
+        // 1. 找到当前页面对应的讨论（标题 = 去掉开头斜杠的路径）
+        const list = await fetch(`${api}/discussions?per_page=100`).then((r) => r.json());
+        const discussion = Array.isArray(list)
+          ? list.find((d) => d.title === title || d.title === path)
+          : null;
+
+        if (!discussion) {
+          root.innerHTML =
+            '<p class="comments-empty">还没有评论。</p>' +
+            linkBtn(newUrl, '去 GitHub 发起讨论并评论');
+          return;
+        }
+
+        // 2. 拉取该讨论下的评论
+        const comments = await fetch(
+          `${api}/discussions/${discussion.number}/comments?per_page=100`
+        ).then((r) => r.json());
+        const items = Array.isArray(comments) ? comments : [];
+
+        const listHtml = items
+          .map(
+            (c) => `
+            <article class="comment-item">
+              <a class="comment-avatar" href="https://github.com/${esc(c.user.login)}" target="_blank" rel="noopener">
+                <img src="${esc(c.user.avatar_url)}" alt="" loading="lazy" decoding="async">
+              </a>
+              <div class="comment-main">
+                <p class="comment-meta">
+                  <a href="https://github.com/${esc(c.user.login)}" target="_blank" rel="noopener">${esc(c.user.login)}</a>
+                  <time>${new Date(c.created_at).toLocaleString('zh-CN')}</time>
+                </p>
+                <div class="comment-text">${esc(c.body).replace(/\n/g, '<br>')}</div>
+              </div>
+            </article>`
+          )
+          .join('');
+
+        root.innerHTML =
+          `<div class="comment-list">${listHtml || '<p class="comments-empty">还没有评论。</p>'}</div>` +
+          linkBtn(discussion.html_url, `在 GitHub 上评论（${items.length} 条）`);
+      } catch {
+        root.innerHTML =
+          '<p class="comments-empty">评论加载失败。</p>' +
+          linkBtn(discussionsUrl, '去 GitHub 查看讨论');
+      }
     };
 
-    document.addEventListener('astro:page-load', loadGiscus);
-    loadGiscus();
+    document.addEventListener('astro:page-load', initComments);
+    initComments();
   </script>
 </section>
