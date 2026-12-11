@@ -366,29 +366,54 @@ code {
   display: none;
 }
 
-/* ---------- 关于页：关于我 / 关于网站 切换 ---------- */
+/* ---------- 关于页：关于我 / 关于网站 切换（无边框 + 滑块动画） ---------- */
 .about-switch {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 5rem;                    /* 80px × 80px 正方形 */
-  height: 5rem;
+  width: 14rem;                        /* 两段各 7rem 等宽，滑块才能用 50% 平移 */
   margin: 0.5rem 0 1.5rem;
   padding: 0;
-  border: none;
-  border-radius: 0;               /* 直角正方形 */
-  background: var(--title-bg);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.9rem;
-  line-height: 1.35;
-  text-align: center;
-  cursor: pointer;
-  transition: filter 0.15s ease;
+  border: none;                        /* 不要外框 */
+  border-radius: 0;
+  overflow: hidden;                    /* 滑块滑出时裁掉 */
+  background: #ffffff;                 /* 未选中状态的白底 */
 }
 
-.about-switch:hover {
-  filter: brightness(1.12);
+/* 会滑动的蓝色块：默认停在右侧（关于网站） */
+.about-switch-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: var(--title-bg);
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.about-switch[data-active='me'] .about-switch-indicator {
+  transform: translateX(0);
+}
+
+.about-tab {
+  position: relative;
+  z-index: 1;                          /* 文字压在滑块之上 */
+  flex: 1 1 0;
+  padding: 0.45rem 0;
+  border: none;
+  background: transparent;
+  color: var(--title-bg);              /* 未选中：蓝字 */
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s ease 0.08s;   /* 略延迟，让白字跟着滑块一起到 */
+}
+
+.about-tab.is-active {
+  color: #ffffff;                      /* 选中：白字 */
 }
 
 /* ---------- 文章正文 ---------- */
@@ -715,11 +740,15 @@ article .tags {
   }
 }
 
-/* 手机上缩小卡片缩略图（同样固定尺寸） */
+/* 窄屏：卡片改为上下布局，缩略图占满宽度，简介有足够空间完整显示 */
 @media (max-width: 720px) {
+  .post-card a {
+    flex-direction: column;
+  }
+
   .post-card-thumb {
-    width: 104px;
-    height: 72px;
+    width: 100%;
+    height: 160px;
   }
 }
 

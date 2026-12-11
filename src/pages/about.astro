@@ -6,9 +6,25 @@ import Layout from '../layouts/Layout.astro';
   <main>
     <h1>关于我（和这个网站）</h1>
 
-    <button class="about-switch" id="about-switch" type="button" aria-pressed="false">
-      关于我
-    </button>
+    <div class="about-switch" role="tablist" aria-label="切换关于内容" data-active="site">
+      <span class="about-switch-indicator" aria-hidden="true"></span>
+      <button
+        class="about-tab"
+        type="button"
+        role="tab"
+        data-tab="me"
+        aria-controls="about-me"
+        aria-selected="false">关于我</button
+      >
+      <button
+        class="about-tab is-active"
+        type="button"
+        role="tab"
+        data-tab="site"
+        aria-controls="about-site"
+        aria-selected="true">关于网站</button
+      >
+    </div>
 
     <section class="about-panel" id="about-me" hidden>
       <p>这里写关于你自己的介绍——你是谁、在做什么、喜欢什么。</p>
@@ -36,27 +52,37 @@ import Layout from '../layouts/Layout.astro';
       <p>
         第二次修改网站，增加了加载动画，修改了一些ui，今后准备开始写一些文章，实际丰满这个网站。
       </p>
+      <p>2026.12.12</p>
+      <p>
+        增加评论区和鬼知道的十万个优化。
+      </p>
     </section>
   </main>
 </Layout>
 
 <script>
   const initAboutSwitch = () => {
-    const button = document.getElementById('about-switch');
+    const container = document.querySelector('.about-switch');
+    const tabs = document.querySelectorAll('.about-tab');
     const mePanel = document.getElementById('about-me');
     const sitePanel = document.getElementById('about-site');
-    if (!button || !mePanel || !sitePanel || button.dataset.ready === '1') return;
-    button.dataset.ready = '1';
+    if (!container || !tabs.length || !mePanel || !sitePanel || tabs[0].dataset.ready === '1') return;
+    tabs[0].dataset.ready = '1';
 
     const setView = (showMe: boolean) => {
       mePanel.hidden = !showMe;
       sitePanel.hidden = showMe;
-      button.textContent = showMe ? '关于网站' : '关于我';
-      button.setAttribute('aria-pressed', String(showMe));
+      // data-active 驱动那块蓝色背景滑到哪一边
+      container.dataset.active = showMe ? 'me' : 'site';
+      tabs.forEach((tab) => {
+        const active = (tab.dataset.tab === 'me') === showMe;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
     };
 
-    button.addEventListener('click', () => {
-      setView(mePanel.hidden);
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => setView(tab.dataset.tab === 'me'));
     });
   };
 
